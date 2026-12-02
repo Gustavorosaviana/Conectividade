@@ -36,6 +36,7 @@ const uint32_t INTERVALO_ENVIO_MS = 5000;
 #define FUSO_HORARIO "<-03>3"
 #define SERVIDOR_NTP_1 "pool.ntp.org"
 #define SERVIDOR_NTP_2 "time.google.com"
+const time_t TS_MINIMO = 1767225600LL; //* 1.767.225.600 -> 01/01/2026 00:00
 //* ================================================================================
 
 //* =====================Tópicos GLOBAIS (a biblioteca só guarda o endereço)=====================
@@ -127,6 +128,8 @@ void aoSalvarPortal(const String& ssid){
 
 void aoConectarWiFi(){
   Serial.printf("Conectado a %s - IP %s\n\r", conectividade.ssidAtual().c_str(), WiFi.localIP().toString().c_str());
+
+  configTzTime(FUSO_HORARIO, SERVIDOR_NTP_1, SERVIDOR_NTP_2);
 }
 
 
@@ -152,7 +155,7 @@ void enviarTelemetria(){
   doc["seq"] = sequencia++;
   doc["temp"] = 35.4;
   doc["rssi"] = WiFi.RSSI();  //* Sinal da rede WiFi do ESP32
-  doc["timestamp"] = millis()/1000;
+  doc["timestamp"] = (uint32_t)tempoAgora_posix();
 
   String json;
   serializeJson(doc, json);
@@ -163,6 +166,15 @@ void enviarTelemetria(){
 
 void aoReceberMensagemMQTT(const char* topico, const String& mensagem){
   Serial.printf("Recebido em %s: %s\n\r", topico, mensagem.c_str());
+}
+
+time_t tempoAgora_posix(){
+  time_t agora = time(nullptr);
+
+  //* Guarda: Não retornar a hora que for menor que o minimo
+  if(agora < TS_MINIMO) return 0;
+
+  return agora;
 }
 
 void verificarBotao(){
