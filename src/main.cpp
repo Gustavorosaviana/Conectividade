@@ -13,6 +13,7 @@ void aoDesconectarMQTT();
 void enviarTelemetria();
 void aoReceberMensagemMQTT(const char* topico, const String& mensagem);
 void confirmarRecebimentoMensagem(const char* id, bool ok, const String& texto);
+time_t tempoAgora_posix();
 //* ============================================================================
 
 
@@ -23,13 +24,19 @@ const uint8_t QNT_FALHAS_ABRIR_PORTAL = 3;      //* Quantidade de tentastivas de
 const uint32_t TEMPO_PORTAL_SEG = 120;          //* Portal aberto pelo botão fecha após 2 min
 //* ======================================
 
-//* ==============Broker MQTT=============
+//* ==============Broker MQTT==============
 #define BROKER "test.mosquitto.org"
 #define PORTA_BROKER 1883
 #define CLIENT_ID "esp32-gustavo-30"
 #define BASE_TOPICO "senai134/gugu"
 const uint32_t INTERVALO_ENVIO_MS = 5000;
-//* ======================================
+//* =======================================
+
+//* ====================================Relógio=====================================
+#define FUSO_HORARIO "<-03>3"
+#define SERVIDOR_NTP_1 "pool.ntp.org"
+#define SERVIDOR_NTP_2 "time.google.com"
+//* ================================================================================
 
 //* =====================Tópicos GLOBAIS (a biblioteca só guarda o endereço)=====================
 const char* TOPICO_PUB[] = {
