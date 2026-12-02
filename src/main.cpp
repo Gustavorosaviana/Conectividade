@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include <ConectividadeESP32.h>
 #include <ArduinoJson.h>
+#include <time.h>
 
 //* ================================PROTÓTIPOS==================================
 void iniciarConexao();
